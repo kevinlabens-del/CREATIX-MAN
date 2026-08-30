@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CREATIX\'MAN</string>
+    <string name="overlay_channel_name">Animations CREATIX\'MAN</string>
+    <string name="overlay_channel_description">Permet d\'arrêter immédiatement le screenmate en cours.</string>
+    <string name="overlay_running">CREATIX\'MAN est en vadrouille</string>
+    <string name="overlay_stop">ARRÊTER</string>
+</resources>
