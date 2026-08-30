@@ -1,2 +1,2 @@
-# CREATIX'MAN uses no reflection-based model serialization in v0.1.0.
+# CREATIX'MAN uses no reflection-based model serialization in v0.2.0.
 # Keep this file as the explicit home for future release-only rules.

@@ -29,6 +29,12 @@ class CreatixManView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         drawingBounds.set(0f, 0f, width.toFloat(), height.toFloat())
+        renderer.drawScene(
+            canvas = canvas,
+            bounds = drawingBounds,
+            effects = frame.sceneEffects,
+            density = resources.displayMetrics.density,
+        )
         frame.actors.values.forEach { actor ->
             renderer.draw(
                 canvas = canvas,

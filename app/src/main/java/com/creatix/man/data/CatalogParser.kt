@@ -6,6 +6,7 @@ import com.creatix.man.engine.Direction
 import com.creatix.man.engine.Easing
 import com.creatix.man.engine.EffectType
 import com.creatix.man.engine.Pose
+import com.creatix.man.engine.SceneEffectCue
 import com.creatix.man.engine.SketchDefinition
 import org.json.JSONArray
 import org.json.JSONException
@@ -77,6 +78,16 @@ class CatalogParser(
             }
         }
 
+        val sceneEffectsJson = json.optJSONArray("sceneEffects")
+        val sceneEffects = buildList {
+            if (sceneEffectsJson != null) {
+                requireCatalog(sceneEffectsJson.length() <= MAX_SCENE_EFFECTS) {
+                    "Trop d'effets de scène dans $id"
+                }
+                sceneEffectsJson.forEachObject { add(parseSceneEffect(it)) }
+            }
+        }
+
         val sketch = SketchDefinition(
             id = id,
             name = name,
@@ -85,9 +96,10 @@ class CatalogParser(
             version = version,
             minAppVersion = minAppVersion,
             tracks = tracks,
+            sceneEffects = sceneEffects,
         )
-        requireCatalog(sketch.durationMs in 1..MAX_SKETCH_DURATION_MS) {
-            "Durée totale invalide pour $id"
+        requireCatalog(sketch.durationMs in MIN_SKETCH_DURATION_MS..MAX_SKETCH_DURATION_MS) {
+            "La durée de $id doit être comprise entre 30 et 120 secondes"
         }
         return AnimationItem(
             sketch = sketch,
@@ -145,6 +157,21 @@ class CatalogParser(
             easing = enumValue(json.optString("easing", "EASE_IN"), "easing"),
         )
         else -> throw CatalogException("Type d'action non autorisé")
+    }
+
+    private fun parseSceneEffect(json: JSONObject): SceneEffectCue {
+        val startMs = json.optLong("startMs", -1L)
+        val durationMs = json.optLong("durationMs", -1L)
+        requireCatalog(startMs in 0..MAX_SKETCH_DURATION_MS) { "Début d'effet de scène invalide" }
+        requireCatalog(durationMs in 1..MAX_ACTION_DURATION_MS) { "Durée d'effet de scène invalide" }
+        requireCatalog(startMs + durationMs <= MAX_SKETCH_DURATION_MS) { "Effet de scène trop long" }
+        return SceneEffectCue(
+            type = enumValue(json.getString("effect"), "effet de scène"),
+            startMs = startMs,
+            durationMs = durationMs,
+            intensity = rangedFloat(json, "intensity", 1f, 0.1f, 3f),
+            colorArgb = parseColor(json.optString("color", "#00E5FF")),
+        )
     }
 
     private fun duration(json: JSONObject, default: Long? = null): Long {
@@ -212,10 +239,22 @@ class CatalogParser(
         private const val MAX_TRACKS = 4
         private const val MAX_ACTIONS_PER_TRACK = 64
         private const val MAX_TOTAL_ACTIONS = 128
+        private const val MAX_SCENE_EFFECTS = 16
+        private const val MIN_SKETCH_DURATION_MS = 30_000L
         private const val MAX_ACTION_DURATION_MS = 60_000L
         private const val MAX_SKETCH_DURATION_MS = 120_000L
         private val ID_PATTERN = Regex("[a-z0-9][a-z0-9-]{0,47}")
         private val ACTOR_PATTERN = Regex("[a-z0-9][a-z0-9_-]{0,31}")
-        private val ALLOWED_SOUND_CUES = setOf("hello", "impact", "retro_error", "pixel", "pop")
+        private val ALLOWED_SOUND_CUES = setOf(
+            "hello",
+            "impact",
+            "retro_error",
+            "pixel",
+            "pop",
+            "rope",
+            "jump",
+            "zap",
+            "victory",
+        )
     }
 }

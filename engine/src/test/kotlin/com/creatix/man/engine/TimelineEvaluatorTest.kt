@@ -27,7 +27,7 @@ class TimelineEvaluatorTest {
         val sketch = DemoSketches.find("fall")!!
 
         val falling = evaluator.evaluate(sketch, 700L).actors.getValue("creatix")
-        val gettingUp = evaluator.evaluate(sketch, 2_000L).actors.getValue("creatix")
+        val gettingUp = evaluator.evaluate(sketch, 2_800L).actors.getValue("creatix")
 
         assertEquals(Pose.FALL, falling.pose)
         assertEquals(Pose.GET_UP, gettingUp.pose)
@@ -42,5 +42,28 @@ class TimelineEvaluatorTest {
         assertTrue(frame.actors.values.all { it.visible })
         assertEquals(Direction.RIGHT, frame.actors.getValue("cyan").direction)
         assertEquals(Direction.LEFT, frame.actors.getValue("magenta").direction)
+    }
+
+    @Test
+    fun `every built in sketch lasts at least thirty seconds`() {
+        assertTrue(DemoSketches.all.all { it.durationMs >= 30_000L })
+    }
+
+    @Test
+    fun `climber animates across the simulated icon course`() {
+        val sketch = DemoSketches.find("climber")!!
+        val frame = evaluator.evaluate(sketch, 8_200L)
+
+        assertEquals(Pose.CLIMB, frame.actors.getValue("creatix").pose)
+        assertTrue(frame.sceneEffects.any { it.type == EffectType.ICON_GRID })
+    }
+
+    @Test
+    fun `scene effects only exist inside their scheduled window`() {
+        val sketch = DemoSketches.find("climber")!!
+
+        assertFalse(evaluator.evaluate(sketch, 1_000L).sceneEffects.any { it.type == EffectType.ICON_GRID })
+        assertTrue(evaluator.evaluate(sketch, 5_000L).sceneEffects.any { it.type == EffectType.ICON_GRID })
+        assertFalse(evaluator.evaluate(sketch, sketch.durationMs).sceneEffects.any { it.type == EffectType.ICON_GRID })
     }
 }

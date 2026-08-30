@@ -1,11 +1,11 @@
 (() => {
   const animations = {
-    walker: ["THE WALKER", "Il traverse tranquillement l'écran, regarde autour de lui et te salue."],
-    fall: ["THE FALL", "Il tombe, vérifie que personne n'a rien vu, puis repart comme si de rien n'était."],
-    "windows-panic": ["WINDOWS PANIC", "Une mini-panique rétro inspirée des vieilles fenêtres Windows."],
-    "pixel-attack": ["PIXEL ATTACK", "Un nuage de pixels incontrôlables poursuit CREATIX'MAN."],
-    climber: ["THE CLIMBER", "CREATIX'MAN escalade le bord de l'écran avec une corde pixelisée."],
-    versus: ["CREATIX'MAN VS CREATIX'MAN", "Deux personnages se disputent un pixel avant de faire la paix."]
+    walker: ["THE WALKER", "Une promenade de 30 secondes tourne au spectacle : portail, cascades et danse pixel."],
+    fall: ["THE FALL", "Double chute, escalade d'icônes et fuite spectaculaire par un portail rétro."],
+    "windows-panic": ["WINDOWS PANIC", "CREATIX'MAN escalade une avalanche de fausses fenêtres avant le grand bug final."],
+    "pixel-attack": ["PIXEL ATTACK", "Une tempête de pixels le poursuit à travers portails, lasers et acrobaties."],
+    climber: ["THE CLIMBER", "Le grand parcours sur sept icônes simulées, avec corde, chute et célébration."],
+    versus: ["CREATIX'MAN VS CREATIX'MAN", "Deux personnages s'affrontent dans un duel acrobatique de plus de 30 secondes."]
   };
   const validId = /^[a-z0-9][a-z0-9-]{0,47}$/;
   const queryId = new URLSearchParams(location.search).get("animation") || "walker";

@@ -15,6 +15,15 @@ enum class Pose {
     WAVE,
     CLIMB,
     USE_OBJECT,
+    JUMP,
+    HANG,
+    PUSH,
+    PANIC,
+    DANCE,
+    POINT,
+    CROUCH,
+    SLIDE,
+    KICK,
 }
 
 enum class Easing {
@@ -31,6 +40,13 @@ enum class EffectType {
     SCREEN_GLITCH,
     ROPE,
     IMPACT,
+    ICON_GRID,
+    SPEED_LINES,
+    PORTAL,
+    CONFETTI,
+    LIGHTNING,
+    SPOTLIGHT,
+    LASER_GRID,
 }
 
 data class ActorState(
@@ -54,12 +70,32 @@ data class ActiveEffect(
     val intensity: Float,
 )
 
+/**
+ * An allow-listed visual set piece that can run independently of actor tracks.
+ * It never represents Android UI state and never reads pixels or launcher data.
+ */
+data class SceneEffectCue(
+    val type: EffectType,
+    val startMs: Long,
+    val durationMs: Long,
+    val intensity: Float = 1f,
+    val colorArgb: Int = 0xFF00E5FF.toInt(),
+)
+
+data class ActiveSceneEffect(
+    val type: EffectType,
+    val progress: Float,
+    val intensity: Float,
+    val colorArgb: Int,
+)
+
 data class EngineFrame(
     val sketchId: String,
     val elapsedMs: Long,
     val durationMs: Long,
     val actors: Map<String, ActorState>,
     val effects: List<ActiveEffect> = emptyList(),
+    val sceneEffects: List<ActiveSceneEffect> = emptyList(),
 ) {
     companion object {
         val Empty = EngineFrame(
@@ -92,8 +128,15 @@ data class SketchDefinition(
     val version: Int,
     val minAppVersion: Int,
     val tracks: List<ActorTrack>,
+    val sceneEffects: List<SceneEffectCue> = emptyList(),
 ) {
-    val durationMs: Long = tracks.maxOfOrNull { track ->
+    private val actorDurationMs = tracks.maxOfOrNull { track ->
         track.actions.sumOf(CreatixAction::durationMs)
     } ?: 0L
+
+    private val sceneDurationMs = sceneEffects.maxOfOrNull { effect ->
+        effect.startMs + effect.durationMs
+    } ?: 0L
+
+    val durationMs: Long = maxOf(actorDurationMs, sceneDurationMs)
 }

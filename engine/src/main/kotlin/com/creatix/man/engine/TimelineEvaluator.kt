@@ -15,6 +15,24 @@ class TimelineEvaluator {
             durationMs = sketch.durationMs,
             actors = actors,
             effects = effects,
+            sceneEffects = evaluateSceneEffects(sketch, elapsedMs),
+        )
+    }
+
+    private fun evaluateSceneEffects(
+        sketch: SketchDefinition,
+        elapsedMs: Long,
+    ): List<ActiveSceneEffect> = sketch.sceneEffects.mapNotNull { effect ->
+        val endMs = effect.startMs + effect.durationMs
+        if (elapsedMs < effect.startMs || elapsedMs >= endMs || effect.durationMs <= 0L) {
+            return@mapNotNull null
+        }
+        ActiveSceneEffect(
+            type = effect.type,
+            progress = ((elapsedMs - effect.startMs).toFloat() / effect.durationMs.toFloat())
+                .coerceIn(0f, 1f),
+            intensity = effect.intensity,
+            colorArgb = effect.colorArgb,
         )
     }
 
