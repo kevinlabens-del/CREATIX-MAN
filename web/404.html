@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CREATIX'MAN</title>
+<script>
+  const match = location.pathname.match(/\/CREATIX-MAN\/man\/([a-z0-9-]+)\/?$/);
+  location.replace(`/CREATIX-MAN/${match ? `?animation=${encodeURIComponent(match[1])}` : ""}`);
+</script>
+<noscript><a href="/CREATIX-MAN/">Ouvrir CREATIX'MAN</a></noscript>

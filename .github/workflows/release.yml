@@ -1,0 +1,64 @@
+name: Signed Android release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      CREATIX_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      CREATIX_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      CREATIX_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+
+      - name: Validate signing secrets
+        shell: bash
+        run: |
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$CREATIX_KEYSTORE_PASSWORD" || -z "$CREATIX_KEY_ALIAS" || -z "$CREATIX_KEY_PASSWORD" ]]; then
+            echo "Missing Android signing secrets. See README.md."
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore signing key
+        shell: bash
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/creatix-man.jks"
+          chmod 600 "$RUNNER_TEMP/creatix-man.jks"
+          echo "CREATIX_KEYSTORE_PATH=$RUNNER_TEMP/creatix-man.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed APK and AAB
+        run: ./gradlew clean :engine:test :app:lintRelease :app:assembleRelease :app:bundleRelease
+
+      - name: Attach binaries to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            app/build/outputs/apk/release/app-release.apk \
+            app/build/outputs/bundle/release/app-release.aab \
+            --clobber
