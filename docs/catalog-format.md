@@ -21,9 +21,10 @@ Champs requis :
 - `available` : disponibilité ;
 - `minAppVersion` : `versionCode` Android minimal ;
 - `accentColor` : `#RRGGBB` ou `#AARRGGBB` ;
-- `tracks` : une à quatre pistes.
+- `tracks` : une à quatre pistes ;
+- `sceneEffects` : jusqu'à 16 effets visuels facultatifs avec `effect`, `startMs`, `durationMs`, `intensity` et `color`.
 
-Une piste possède un `actorId` et jusqu'à 64 actions. Une animation est limitée à 128 actions et deux minutes, bien en dessous de la limite du service Android court.
+Une piste possède un `actorId` et jusqu'à 64 actions. Une animation dure obligatoirement entre 30 secondes et deux minutes et reste limitée à 128 actions.
 
 ## Actions autorisées
 
@@ -41,11 +42,11 @@ Une piste possède un `actorId` et jusqu'à 64 actions. Une animation est limit�
 
 Positions normalisées : `-0.25` à `1.25`. Une durée d'action ne peut dépasser 60 secondes.
 
-Poses v0.1 : `IDLE`, `WALK`, `RUN`, `LOOK_AROUND`, `FALL`, `GET_UP`, `WAVE`, `CLIMB`, `USE_OBJECT`.
+Poses v0.2 : `IDLE`, `WALK`, `RUN`, `LOOK_AROUND`, `FALL`, `GET_UP`, `WAVE`, `CLIMB`, `USE_OBJECT`, `JUMP`, `HANG`, `PUSH`, `PANIC`, `DANCE`, `POINT`, `CROUCH`, `SLIDE`, `KICK`.
 
-Effets v0.1 : `PIXEL_BURST`, `RETRO_WINDOW`, `SCREEN_GLITCH`, `ROPE`, `IMPACT`.
+Effets v0.2 : `PIXEL_BURST`, `RETRO_WINDOW`, `SCREEN_GLITCH`, `ROPE`, `IMPACT`, `ICON_GRID`, `SPEED_LINES`, `PORTAL`, `CONFETTI`, `LIGHTNING`, `SPOTLIGHT`, `LASER_GRID`.
 
-Sons v0.1 : `hello`, `impact`, `retro_error`, `pixel`, `pop`.
+Sons v0.2 : `hello`, `impact`, `retro_error`, `pixel`, `pop`, `rope`, `jump`, `zap`, `victory`.
 
 ## Publication sûre
 

@@ -1,6 +1,6 @@
 # Deep Links et Android App Links
 
-## Liens de la v0.1
+## Liens actuels (depuis la v0.1)
 
 La v0.1 partage des URLs GitHub Pages :
 

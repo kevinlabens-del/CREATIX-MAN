@@ -2,7 +2,7 @@
 
 ## Principes
 
-La v0.1.0 sépare le moteur déclaratif des API Android. Le moteur peut ainsi être testé sur la JVM et réutilisé par plusieurs rendus.
+La v0.2.0 sépare le moteur déclaratif des API Android. Le moteur peut ainsi être testé sur la JVM et réutilisé par plusieurs rendus.
 
 ## Module `engine`
 
@@ -13,12 +13,13 @@ La v0.1.0 sépare le moteur déclaratif des API Android. Le moteur peut ainsi ê
 - `CreatixAction` est une liste fermée d'actions autorisées.
 - `ActorState` contient position, direction, pose, rotation, échelle, alpha, couleur et phase de frame.
 - `EngineFrame` rassemble les personnages et effets actifs à un instant donné.
+- `SceneEffectCue` programme un décor visuel indépendant des personnages.
 
 ### Exécution
 
 `TimelineEvaluator` est déterministe : un sketch et un temps donné produisent toujours la même frame. `CreatixManEngine` ajoute la boucle Coroutines, le framerate, les événements sonores, la fin et l'annulation.
 
-Plusieurs `ActorTrack` sont évaluées au même instant. C'est le mécanisme utilisé par le sketch `versus`.
+Plusieurs `ActorTrack` sont évaluées au même instant. C'est le mécanisme utilisé par le sketch `versus`. Les effets de scène possèdent leur propre fenêtre temporelle et peuvent donc rester animés pendant les déplacements.
 
 ## Module `app`
 
@@ -30,7 +31,9 @@ Plusieurs `ActorTrack` sont évaluées au même instant. C'est le mécanisme uti
 
 ### Rendu
 
-`CreatixRenderer` est l'interface de rendu. La v0.1.0 utilise `ProceduralStickmanRenderer`, qui dessine un stickman pixelisé sur Canvas sans bitmap et avec fond transparent.
+`CreatixRenderer` est l'interface de rendu. La v0.2.0 utilise `ProceduralStickmanRenderer`, qui dessine un stickman pixelisé sur Canvas sans bitmap et avec fond transparent.
+
+La grille d'icônes est un décor fictif rendu par Canvas. Elle ne dépend ni d'une capture d'écran, ni de l'accessibilité, ni des données du lanceur Android.
 
 Une future implémentation `SpriteSheetRenderer` pourra remplacer ce rendu sans modifier le moteur ou les catalogues.
 

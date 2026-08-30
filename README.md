@@ -8,14 +8,16 @@ L'univers mélange desktop toys, assistants animés, pixel art et esthétique in
 
 ## État du projet
 
-Version actuelle : **v0.1.0**
+Version actuelle : **v0.2.0**
 
 La première version comprend :
 
 - une galerie Compose adaptée au mobile ;
 - six sketchs : The Walker, The Fall, Windows Panic, Pixel Attack, The Climber et CREATIX'MAN VS CREATIX'MAN ;
+- six scénarios complets de 30 à 38 secondes, découpés en plusieurs actes ;
 - un moteur Kotlin générique à pistes multiples ;
-- les poses idle, marche, course, regard, chute, relevé, salut, escalade, objet et sortie ;
+- dix-neuf poses, dont saut, suspension, poussée, panique, danse, glissade et coup de pied ;
+- des effets de scène simultanés : icônes simulées, portails, projecteurs, éclairs, confettis, lignes de vitesse et grille laser ;
 - un rendu stickman procédural rétro sur fond transparent ;
 - un overlay Android temporaire avec autorisation système explicite ;
 - un bouton `ARRÊTER` séparé qui ne bloque pas les touches du reste de l'écran ;
@@ -69,8 +71,9 @@ Le flux d'exécution est le suivant :
 1. `CatalogRepository` charge le catalogue embarqué.
 2. Le JSON est validé par une liste fermée de types d'actions.
 3. `CreatixManEngine` transforme les pistes en états d'acteurs à chaque frame.
-4. `CreatixManView` délègue le dessin à un `CreatixRenderer` remplaçable.
-5. Le même moteur alimente l'aperçu intégré ou le service d'overlay.
+4. Les effets de scène continuent à évoluer indépendamment des acteurs.
+5. `CreatixManView` délègue le dessin à un `CreatixRenderer` remplaçable.
+6. Le même moteur alimente l'aperçu intégré ou le service d'overlay.
 
 Voir [l'architecture détaillée](docs/architecture.md).
 
@@ -82,20 +85,32 @@ Une animation est une ou plusieurs pistes d'acteurs. Chaque piste contient une s
 {
   "id": "hello-world",
   "name": "HELLO WORLD",
-  "version": 1,
-  "description": "CREATIX'MAN arrive, salue et repart.",
+  "version": 2,
+  "description": "CREATIX'MAN traverse un parcours rétro et salue.",
   "category": "Classiques",
   "available": true,
-  "minAppVersion": 1,
+  "minAppVersion": 2,
   "accentColor": "#00E5FF",
+  "sceneEffects": [
+    { "effect": "ICON_GRID", "startMs": 7000, "durationMs": 20000 }
+  ],
   "tracks": [
     {
       "actorId": "creatix",
       "actions": [
         { "type": "spawn", "x": -0.1, "y": 0.78 },
-        { "type": "move", "toX": 0.5, "toY": 0.78, "durationMs": 1800, "pose": "WALK" },
-        { "type": "pose", "pose": "WAVE", "durationMs": 900 },
-        { "type": "despawn", "toX": 1.12, "toY": 0.78, "durationMs": 900 }
+        { "type": "move", "toX": 0.35, "toY": 0.78, "durationMs": 3500, "pose": "WALK" },
+        { "type": "look", "durationMs": 1500 },
+        { "type": "move", "toX": 0.62, "toY": 0.55, "durationMs": 3000, "pose": "CLIMB" },
+        { "type": "pose", "pose": "HANG", "durationMs": 2000 },
+        { "type": "move", "toX": 0.84, "toY": 0.44, "durationMs": 3000, "pose": "JUMP" },
+        { "type": "effect", "effect": "PIXEL_BURST", "durationMs": 2500 },
+        { "type": "move", "toX": 0.55, "toY": 0.78, "durationMs": 3500, "pose": "FALL" },
+        { "type": "pose", "pose": "GET_UP", "durationMs": 2000 },
+        { "type": "pose", "pose": "DANCE", "durationMs": 4000 },
+        { "type": "pose", "pose": "WAVE", "durationMs": 2500 },
+        { "type": "move", "toX": 1.08, "toY": 0.78, "durationMs": 3000, "pose": "RUN" },
+        { "type": "despawn", "toX": 1.15, "toY": 0.78, "durationMs": 1000 }
       ]
     }
   ]
@@ -105,6 +120,8 @@ Une animation est une ou plusieurs pistes d'acteurs. Chaque piste contient une s
 Le format complet et ses limites sont décrits dans [docs/catalog-format.md](docs/catalog-format.md).
 
 Le catalogue ne contient jamais de Kotlin, DEX, JavaScript exécutable dans Android ou classe à charger. Une action inconnue, trop longue, trop nombreuse ou hors limites est refusée avant mise en cache.
+
+Chaque sketch publié doit durer entre 30 et 120 secondes. Le décor `ICON_GRID` dessine uniquement des icônes rétro fictives aux coordonnées du parcours : CREATIX'MAN ne lit pas les icônes du lanceur, ne capture pas l'écran et n'utilise aucun service d'accessibilité.
 
 ## Overlay Android
 
@@ -119,7 +136,7 @@ L'overlay repose uniquement sur l'API officielle `TYPE_APPLICATION_OVERLAY` et l
 
 ## Partage et liens
 
-Les liens v0.1 utilisent :
+Les liens actuels utilisent :
 
 ```text
 https://kevinlabens-del.github.io/CREATIX-MAN/man/{id}
@@ -159,7 +176,7 @@ Le dépôt ne contient aucune clé privée. Pour produire un APK signé depuis u
 - `ANDROID_KEY_ALIAS` ;
 - `ANDROID_KEY_PASSWORD`.
 
-Créer ensuite une GitHub Release portant un tag comme `v0.1.0`. Le workflow `release.yml` compile l'APK et l'AAB signés puis les joint à la release. Conserver la même clé pendant toute la vie de l'application : Android refuse une mise à jour signée avec une autre clé.
+Créer ensuite une GitHub Release portant un tag comme `v0.2.0`. Le workflow `release.yml` compile l'APK et l'AAB signés puis les joint à la release. Conserver la même clé pendant toute la vie de l'application : Android refuse une mise à jour signée avec une autre clé.
 
 ## Sécurité
 
